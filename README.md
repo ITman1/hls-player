@@ -19,7 +19,7 @@ npm run build
 ```
 
 The standard build creates **`dist/HLSPlayer.wgt`** with no preset stream.
-It ignores `.env.local` even if that file exists.
+It ignores both `.env.local` and `branding.local/`.
 Sign the widget and install it on your TV using a compatible tool such as
 [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung/wiki/FAQ).
 
@@ -59,11 +59,25 @@ The output is **`dist/local/HLSPlayer.wgt`**. Keep this file and
 `.env.local` private. The widget contains the preset URL in plain text.
 Git ignores both files by default.
 
-- `APP_NAME` sets the TV menu label, page title and loading screen heading.
+- `APP_NAME` sets the TV menu label, page title and default loading screen heading.
   It defaults to **HLS Player**. Both builds use the same installation ID,
   so changing the name updates the same app on the TV.
 - A URL saved on the TV takes precedence over `STREAM_URL`. To restore a preset,
   open settings, select the middle button, then confirm with the first button.
+
+### Use your own artwork
+
+Create a `branding.local/` folder in the project root and add either or both
+of these optional assets. No changes to `.env.local` are needed.
+
+| File | Where it appears |
+| --- | --- |
+| `logo.svg` or `logo.png` | Replaces the loading screen logo and text heading. Choose one format. The image fits within 480 × 216 pixels on a dark green background. |
+| `icon.png` | Replaces the TV menu icon. Use a square 500 × 500 PNG. |
+
+Run `npm run build:local` and install the new widget. Missing images fall back
+to the default artwork. Git ignores the folder, but the local widget contains
+the images. Use only artwork you have permission to use.
 
 ## Remote control
 

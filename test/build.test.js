@@ -1,14 +1,20 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const vm = require('node:vm');
 const { unzipSync, strFromU8 } = require('fflate');
-const { build } = require('../build');
+const { build, buildLocal } = require('../build');
 
 test('public package has no preset, includes notices and loads settings before playback', () => {
   const files = unzipSync(build());
   const ctx = { window: {} };
   vm.runInNewContext(strFromU8(files['stream.js']), ctx);
   assert.equal(ctx.window.defaultStreamUrl, '');
+  for (const name of ['logo.svg', 'icon.png']) {
+    assert.ok(fs.readFileSync(path.join(__dirname, '..', 'tv', name)).equals(files[name]));
+  }
   assert.match(strFromU8(files['config.xml']), /<name>HLS Player<\/name>/);
   assert.match(strFromU8(files['index.html']), /<title>HLS Player<\/title>/);
   assert.match(strFromU8(files['index.html']), /src="stream\.js"[\s\S]*src="player\.js"/);
@@ -40,4 +46,37 @@ test('changing the display name keeps the same installation ID', () => {
   const custom = strFromU8(unzipSync(build({ APP_NAME: 'My Camera' }))['config.xml']);
   assert.ok(standard.includes('id="hlsplayer1.HLSPlayer" package="hlsplayer1"'));
   assert.equal(custom, standard.replace('<name>HLS Player</name>', '<name>My Camera</name>'));
+});
+
+test('only private builds use local artwork and only the requested assets are included', t => {
+  const tmp = fs.mkdtempDisposableSync(path.join(os.tmpdir(), 'hls-artwork-'));
+  t.after(() => tmp.remove());
+  const dir = path.join(tmp.path, 'branding.local');
+  const standard = unzipSync(build());
+  const local = () => unzipSync(buildLocal(tmp.path));
+  assert.deepEqual(local(), standard);
+
+  fs.mkdirSync(dir);
+  fs.writeFileSync(path.join(dir, 'logo.svg'), '<svg id="custom"/>');
+  fs.writeFileSync(path.join(dir, 'notes.txt'), 'private notes');
+  const branded = local();
+  assert.equal(strFromU8(branded['logo.svg']), '<svg id="custom"/>');
+  assert.match(strFromU8(branded['index.html']), /<img src="logo\.svg" alt="HLS Player"><\/h1>/);
+  assert.deepEqual(branded['icon.png'], standard['icon.png']);
+  assert.equal(branded['notes.txt'], undefined);
+
+  fs.writeFileSync(path.join(dir, 'logo.png'), 'custom PNG');
+  assert.throws(local, /either logo.svg or logo.png/);
+  fs.unlinkSync(path.join(dir, 'logo.svg'));
+  fs.writeFileSync(path.join(dir, 'icon.png'), 'custom icon');
+  const png = local();
+  assert.equal(strFromU8(png['logo.png']), 'custom PNG');
+  assert.match(strFromU8(png['index.html']), /src="logo\.png"/);
+  assert.equal(png['logo.svg'], undefined);
+  assert.equal(strFromU8(png['icon.png']), 'custom icon');
+  fs.unlinkSync(path.join(dir, 'logo.png'));
+  const iconOnly = local();
+  assert.deepEqual(iconOnly['logo.svg'], standard['logo.svg']);
+  assert.deepEqual(iconOnly['index.html'], standard['index.html']);
+  assert.deepEqual(unzipSync(build()), standard);
 });

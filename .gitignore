@@ -6,6 +6,7 @@ dist/
 /start*.json
 
 # Local configuration and signing material
+/branding.local/
 .env
 .env.*
 !.env.example

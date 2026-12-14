@@ -12,7 +12,7 @@
     #loading { text-align: center; background: #103c35; }
     #center { position: absolute; top: 50%; width: 100%; transform: translateY(-50%); }
     h1 { margin: 0 0 24px; font-size: 58px; }
-    h1 img { display: block; margin: 0 auto 12px; }
+    h1 img { display: block; margin: 0 auto 12px; width: 480px; height: auto; max-height: 216px; object-fit: contain; }
     #status { color: #def5df; }
     #info { position: absolute; bottom: 6%; left: 5%; right: 5%; padding: 22px 32px;
             border-radius: 16px; background: rgba(3, 21, 33, .92); }
@@ -40,7 +40,7 @@
   <video id="video" muted playsinline style="display:none"></video>
   <div id="loading">
     <div id="center">
-      <h1><img src="logo.svg" width="216" height="216" alt="">{{APP_NAME}}</h1>
+      <h1><img src="{{LOGO_FILE}}" alt="{{LOGO_ALT}}">{{CAPTION}}</h1>
       <div id="status">Spouštím přenos…</div>
     </div>
   </div>

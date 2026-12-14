@@ -11,21 +11,35 @@ function validateUrl(value) {
   }
 }
 
-function render(name, appName) {
+function render(name, appName, logo) {
   const template = fs.readFileSync(path.join(__dirname, 'tv', name), 'utf8');
   const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' };
   const escaped = appName.replace(/[&<>"']/g, ch => entities[ch]);
-  return Buffer.from(template.replaceAll('{{APP_NAME}}', () => escaped));
+  const values = {
+    APP_NAME: escaped,
+    LOGO_FILE: logo || 'logo.svg',
+    LOGO_ALT: logo ? escaped : '',
+    CAPTION: logo ? '' : escaped
+  };
+  return Buffer.from(template.replace(/{{(\w+)}}/g, (_, key) => values[key]));
 }
 
-function build(config = {}) {
+function build(config = {}, brandingDir) {
   const streamUrl = config.STREAM_URL || '';
   if (streamUrl) validateUrl(streamUrl);
   const appName = config.APP_NAME?.trim() || 'HLS Player';
+  const hasAsset = name => brandingDir && fs.existsSync(path.join(brandingDir, name));
+  const logos = ['logo.svg', 'logo.png'].filter(hasAsset);
+  if (logos.length > 1) throw new Error('Choose either logo.svg or logo.png in branding.local.');
+  const [logo] = logos;
+  const tv = path.join(__dirname, 'tv');
   const files = {};
-  for (const name of ['config.xml', 'index.html']) files[name] = render(name, appName);
-  for (const name of ['player.js', 'icon.png', 'logo.svg', 'Apache-2.0.txt']) {
-    files[name] = fs.readFileSync(path.join(__dirname, 'tv', name));
+  for (const name of ['config.xml', 'index.html']) files[name] = render(name, appName, logo);
+  for (const name of ['player.js', 'Apache-2.0.txt']) {
+    files[name] = fs.readFileSync(path.join(tv, name));
+  }
+  for (const name of ['icon.png', logo || 'logo.svg']) {
+    files[name] = fs.readFileSync(path.join(hasAsset(name) ? brandingDir : tv, name));
   }
   files['LICENSE.txt'] = fs.readFileSync(path.join(__dirname, 'LICENSE'));
   files['stream.js'] = Buffer.from('window.defaultStreamUrl = ' + JSON.stringify(streamUrl) + ';\n');
@@ -35,14 +49,19 @@ function build(config = {}) {
   return zipSync(files);
 }
 
+function buildLocal(root = __dirname) {
+  const env = path.join(root, '.env.local');
+  const config = fs.existsSync(env) ? parseEnv(fs.readFileSync(env, 'utf8')) : {};
+  return build(config, path.join(root, 'branding.local'));
+}
+
 if (require.main === module) {
   const local = process.argv.includes('--local');
-  const config = local ? parseEnv(fs.readFileSync(path.join(__dirname, '.env.local'), 'utf8')) : {};
-  const widget = build(config);
+  const widget = local ? buildLocal() : build();
   const output = path.join(__dirname, 'dist', local ? 'local' : '', 'HLSPlayer.wgt');
   fs.mkdirSync(path.dirname(output), { recursive: true });
   fs.writeFileSync(output, widget);
   console.log(output);
 }
 
-module.exports = { build };
+module.exports = { build, buildLocal };
