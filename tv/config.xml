@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets"
+        id="http://rybarka.local/RybarkaTV" version="1.1.0" viewmodes="maximized">
+  <tizen:application id="rybarka001.RybarkaTV" package="rybarka001" required_version="3.0"/>
+  <tizen:profile name="tv-samsung"/>
+  <name>HLS přehrávač</name>
+  <content src="index.html"/>
+  <icon src="icon.png"/>
+  <tizen:privilege name="http://tizen.org/privilege/internet"/>
+  <!-- The configured HLS server, its segments and keys can have different origins. -->
+  <access origin="*"/>
+  <tizen:setting screen-orientation="landscape" background-support="disable"
+                 context-menu="disable" encryption="disable" install-location="auto"/>
+</widget>

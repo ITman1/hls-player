@@ -1,0 +1,17 @@
+.idea/
+node_modules/
+dist/
+*.wgt
+*.bundle
+/start*.json
+
+# Local configuration and signing material
+.env
+.env.*
+!.env.example
+*.p12
+*.pfx
+*.pem
+*.key
+*.jks
+*.keystore

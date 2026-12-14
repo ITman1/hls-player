@@ -1,0 +1,16 @@
+{
+  "name": "rybarka-tv",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "node build.js",
+    "build:local": "node build.js --local",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "hls.js": "1.7.5"
+  },
+  "devDependencies": {
+    "fflate": "0.8.4"
+  }
+}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1920, initial-scale=1">
+  <title>HLS přehrávač</title>
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+    body { font: 32px/1.45 Arial, sans-serif; color: white; }
+    object, video, #loading { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+    video { object-fit: contain; background: black; }
+    #loading { text-align: center; background: #103c35; }
+    #center { position: absolute; top: 50%; width: 100%; transform: translateY(-50%); }
+    h1 { margin: 0 0 24px; font-size: 58px; }
+    h1 img { display: block; margin: 0 auto 12px; }
+    #status { color: #def5df; }
+    #info { position: absolute; bottom: 6%; left: 5%; right: 5%; padding: 22px 32px;
+            border-radius: 16px; background: rgba(3, 21, 33, .92); }
+    #detail { color: #ffce88; font-size: 28px; }
+    #keys { margin-top: 6px; color: #c1d9e3; font-size: 26px; }
+    /* Leave the lower half of the screen free for Samsung's keyboard. */
+    #settings { position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+                background: rgba(3, 12, 20, .74); }
+    #panel { margin: 48px auto 0; padding: 38px 48px 40px; width: 1480px;
+             background: #202630; border-radius: 22px; }
+    #panel label { display: block; font-size: 42px; font-weight: bold; }
+    #address, button { font: 30px Arial, sans-serif; border: 4px solid transparent;
+                       border-radius: 12px; padding: 16px 24px; outline: none; }
+    #address { margin: 18px 0 12px; width: 100%; box-sizing: border-box;
+               background: white; color: #202630; }
+    #address:focus { border-color: #66be6b; }
+    #hint { color: #c1d9e3; font-size: 26px; margin-bottom: 24px; }
+    #hint.error { color: #ffce88; }
+    button { margin-right: 12px; background: #364252; color: white; }
+    button:focus { background: #def5df; border-color: #66be6b; color: #15291a; }
+  </style>
+</head>
+<body>
+  <object id="av" type="application/avplayer"></object>
+  <video id="video" muted playsinline style="display:none"></video>
+  <div id="loading">
+    <div id="center">
+      <h1><img src="logo.svg" width="216" height="216" alt="">HLS přehrávač</h1>
+      <div id="status">Spouštím přenos…</div>
+    </div>
+  </div>
+  <div id="info" style="display:none">
+    <div id="mode"></div>
+    <div id="detail"></div>
+    <div id="keys">OK obnovit &nbsp; · &nbsp; ← přepnout přehrávač &nbsp; · &nbsp; → adresa přenosu &nbsp; · &nbsp; ↑ informace &nbsp; · &nbsp; Zpět ukončit</div>
+  </div>
+  <div id="settings" role="dialog" aria-labelledby="title" style="display:none">
+    <div id="panel">
+      <label id="title" for="address">Adresa přenosu</label>
+      <input id="address" type="url" placeholder="https://example.org/live/index.m3u8" autocomplete="off" autocapitalize="off"
+             spellcheck="false" aria-describedby="hint">
+      <div id="hint" role="status"></div>
+      <button id="save">Uložit a přehrát</button>
+      <button id="reset">Původní adresa</button>
+      <button id="cancel">Zrušit</button>
+    </div>
+  </div>
+  <script src="$WEBAPIS/webapis/webapis.js"></script>
+  <script src="hls.light.min.js"></script>
+  <script src="stream.js"></script>
+  <script src="player.js"></script>
+</body>
+</html>
