@@ -1,20 +1,16 @@
-# HLS přehrávač pro Samsung TV
+# HLS Player for Samsung TV
 
 <img src="tv/logo.svg" alt="" width="96" align="right">
 
-Přehrávač živých přenosů pro Samsung Smart TV s Tizenem 3.0.
-Při prvním spuštění zadáte adresu playlistu `.m3u8`. Příště se přenos
-otevře automaticky na celé obrazovce. Televize se připojuje přímo ke zdroji,
-počítač může být vypnutý.
+Play a live HLS stream full screen on a Samsung Smart TV running Tizen 3.0.
+Enter a playlist URL once and the app opens it automatically on the next launch.
+The TV connects directly to the stream, so you can turn off your computer after installation.
 
-Jde o nezávislý, neoficiální projekt bez vazby na společnost Samsung,
-projekt Rezidence Rybářka nebo poskytovatele přenosů. Veřejná verze
-neobsahuje žádný přednastavený přenos. Používejte pouze zdroje, k jejichž
-přehrávání máte oprávnění, a respektujte podmínky jejich provozovatelů.
+The on-screen controls are in Czech. This guide describes them in English.
 
-## Sestavení
+## Build and install
 
-V kořeni projektu s Node.js 24 a npm spusťte
+With Node.js 24 and npm installed, run these commands from the project root.
 
 ```sh
 npm ci
@@ -22,64 +18,88 @@ npm test
 npm run build
 ```
 
-Výstupem je nepodepsaný soubor `dist/RybarkaTV.wgt` bez adresy přenosu,
-i když máte vyplněný soubor `.env.local`. Podpis a instalace na TV jsou
-samostatné kroky, například pomocí [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung/wiki/FAQ).
+The standard build creates **`dist/HLSPlayer.wgt`** with no preset stream.
+It ignores `.env.local` even if that file exists.
+Sign the widget and install it on your TV using a compatible tool such as
+[Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung/wiki/FAQ).
 
-## Adresa přenosu
+## Play a stream
 
-1. Při prvním spuštění se otevře nastavení. Později ho otevřete šipkou **→**.
-2. Na [klávesnici TV](https://developer.samsung.com/smarttv/develop/guides/user-interaction/keyboardime.html)
-   zadejte celou adresu HTTP nebo HTTPS s cestou končící na `.m3u8`.
-   Může obsahovat port a parametry za `?`. Upřednostněte HTTPS.
-3. Na klávesnici vyberte **Hotovo**. Potvrďte **Uložit a přehrát**.
-   Šipka **↑** vás vrátí do pole, šipky **← →** vybírají mezi tlačítky.
+1. Launch **HLS Player**. The address field opens on first use. Press **→** to reopen it later.
+2. Enter the full HTTP or HTTPS playlist URL using the
+   [TV keyboard](https://developer.samsung.com/smarttv/develop/guides/user-interaction/keyboardime.html).
+   The path must end in `.m3u8`. Custom ports and query parameters are supported.
+   Prefer HTTPS.
+3. Select **Done** on the keyboard, then press **OK** on the first button to save and play.
+   Use **↑** to edit the URL again or **← →** to switch between buttons.
 
-Celá adresa včetně případných tokenů se ukládá do `localStorage` na TV
-a v nastavení je viditelná. [Odinstalací aplikace se smaže](https://developer.samsung.com/smarttv/develop/faq/data-and-file-handling.html).
-Změna adresy nevyžaduje novou instalaci.
+The TV stores the full URL, including any access tokens, in the app's `localStorage`.
+Anyone who opens settings can see it. You can change the URL without reinstalling.
+[Uninstalling the app clears its local storage](https://developer.samsung.com/smarttv/develop/faq/data-and-file-handling.html).
 
-### Volitelná výchozí adresa pro vlastní TV
+## Customize a private build
 
-Pokud chcete vynechat psaní na televizi, zkopírujte [`.env.example`](.env.example)
-do `.env.local` v kořeni projektu, nastavte vlastní `STREAM_URL` a spusťte
+To choose a different name for the TV menu or skip typing a URL on the TV,
+copy [`.env.example`](.env.example) to `.env.local` in the project root.
+Both settings are optional.
+
+```dotenv
+APP_NAME="My Camera"
+STREAM_URL="https://example.org/live/index.m3u8"
+```
+
+Replace the example URL with your own or remove that line to enter it on the TV.
+Then run
 
 ```sh
 npm run build:local
 ```
 
-**Soubor `dist/local/RybarkaTV.wgt` obsahuje adresu v čitelné podobě.**
-Nesdílejte ho ani soubor `.env.local`. Oba Git standardně ignoruje.
-Adresa dříve uložená na TV má přednost. Pro návrat k výchozí adrese
-zvolte v nastavení **Původní adresa** a poté **Uložit a přehrát**.
+The default output is **`dist/local/HLSPlayer.wgt`**. Keep this file and
+`.env.local` private. The widget contains the preset URL in plain text.
+Git ignores both files by default.
 
-## Ovládání
+- `APP_NAME` sets the TV menu label, page title and loading screen heading.
+  It defaults to **HLS Player**. Changing the label keeps the same installation ID.
+- A URL saved on the TV takes precedence over `STREAM_URL`. To restore a preset,
+  open settings, select the middle button, then confirm with the first button.
+- If you maintain an older installation with custom identifiers, you can preserve
+  `TIZEN_APP_ID`, `WIDGET_ID` and `STORAGE_KEY` in `.env.local`. The part of
+  `TIZEN_APP_ID` after the dot determines the widget filename.
 
-| Tlačítko | Funkce |
+## Remote control
+
+| Button | Action during playback |
 | --- | --- |
-| OK | Znovu otevře přenos ve stejném přehrávači. |
-| ← | Přepne mezi Samsung AVPlay a hls.js, pokud jsou oba dostupné. |
-| → | Otevře nastavení adresy i při chybě připojení. |
-| ↑ | Zobrazí nebo skryje jméno přehrávače a poslední chybu. |
-| ↓ | Zapne nebo vypne zvuk v hls.js, který začíná ztlumený. AVPlay využívá hlasitost TV. |
-| Zpět | Zavře nastavení bez uložení nebo ukončí aplikaci. |
+| OK | Reconnect using the current player. |
+| ← | Switch between Samsung AVPlay and hls.js when both are available. |
+| → | Edit the stream URL, even if playback failed. |
+| ↑ | Show or hide the current player and the last error. |
+| ↓ | Toggle audio in hls.js, which starts muted. AVPlay uses the TV volume. |
+| Back | Close settings without saving, or exit the app. |
 
-## Přehrávání a testy
+## Playback and compatibility
 
-První volbou je Samsung AVPlay. Pokud se přenos do 30 sekund nespustí,
-čas videa se 25 sekund nepohne nebo přehrávač ohlásí chybu či konec,
-aplikace přenos znovu otevře. Pokud může, automaticky zkusí druhý
-přehrávač. Mezi pokusy čeká nejvýše 30 sekund.
+The app tries Samsung AVPlay first. It retries if playback fails, ends, takes
+more than 30 seconds to start or stalls for 25 seconds. When possible, it
+switches players on retry. The delay between attempts increases to a maximum
+of 30 seconds.
 
-Testy v Node.js simulují rozhraní TV a kontrolují obsah balíčků bez
-připojení ke streamu. Na modelu UE55MU6172 s Tizenem 3.0 jsme v původní
-verzi ověřili přehrávání Full HD v AVPlay a uložení adresy po restartu.
-Oba přehrávače závisejí na [podporovaných formátech televizoru](https://developer.samsung.com/smarttv/develop/specifications/media-specifications/2017-tv-video-specifications.html).
+Both players rely on the TV's decoder. Check the
+[supported media formats for 2017 Samsung TVs](https://developer.samsung.com/smarttv/develop/specifications/media-specifications/2017-tv-video-specifications.html)
+if a stream plays on a computer but fails on the TV.
 
-## Licence
+The Node.js tests simulate TV APIs and inspect the widget contents offline.
+An earlier version played Full HD video through AVPlay and retained the saved
+URL after a restart on a Samsung UE55MU6172 running Tizen 3.0.
 
-Vlastní kód, dokumentace a grafika projektu jsou dostupné pod [licencí MIT](LICENSE).
-Součástí WGT je také [hls.js](https://github.com/video-dev/hls.js) s jeho
-autorskými údaji a [licencí Apache 2.0](tv/Apache-2.0.txt).
-[fflate](https://github.com/101arrowz/fflate) (MIT) se používá pouze při sestavení.
-Licence projektu se nevztahuje na obsah přenosů ani na ochranné známky třetích stran.
+## License and attribution
+
+This independent project is unaffiliated with Samsung or any streaming provider.
+Use only streams you have permission to access and follow the provider's terms.
+
+The original code, documentation and artwork are available under the
+[MIT License](LICENSE). The widget includes [hls.js](https://github.com/video-dev/hls.js),
+its copyright notices and the [Apache License 2.0](tv/Apache-2.0.txt).
+[fflate](https://github.com/101arrowz/fflate) (MIT) is a build-time dependency.
+The project license does not cover third-party streams or trademarks.

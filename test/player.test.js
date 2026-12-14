@@ -142,7 +142,7 @@ test('public build asks once for a URL and never tries to play an empty address'
   key(65376);
   key(13);
   assert.equal(av.open.mock.calls[0].arguments[0], otherUrl);
-  assert.equal(storage.get('rybarka.streamUrl'), otherUrl);
+  assert.equal(storage.get('player.streamUrl'), otherUrl);
   t.mock.timers.reset();
   const next = setup(t, true, storage, '');
   assert.equal(next.av.open.mock.calls[0].arguments[0], otherUrl);
@@ -199,7 +199,7 @@ test('Cancel and Back discard edits, and reset requires a separate save', t => {
 });
 
 test('invalid inputs and failed storage do not restart playback or lose the saved URL', t => {
-  const storage = new Map([['rybarka.streamUrl', otherUrl]]);
+  const storage = new Map([['player.streamUrl', otherUrl]]);
   const { key, elements, av } = setup(t, true, storage);
   key(39);
   key(65376);
@@ -214,5 +214,5 @@ test('invalid inputs and failed storage do not restart playback or lose the save
   key(13);
   assert.match(elements.hint.textContent, /nemohla/);
   assert.equal(av.open.mock.callCount(), 1);
-  assert.equal(storage.get('rybarka.streamUrl'), otherUrl);
+  assert.equal(storage.get('player.streamUrl'), otherUrl);
 });
