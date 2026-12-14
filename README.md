@@ -6,7 +6,7 @@ Play a live HLS stream full screen on a Samsung Smart TV running Tizen 3.0.
 Enter a playlist URL once and the app opens it automatically on the next launch.
 The TV connects directly to the stream, so you can turn off your computer after installation.
 
-The interface defaults to English. You can select Czech when building the widget.
+The interface defaults to English. You can select Czech or Slovak when building the widget.
 
 ## Build and install
 
@@ -25,12 +25,16 @@ Sign the widget and install it on your TV using a compatible tool such as
 
 ### Choose the language
 
-Each widget includes one language. To build the standard widget in Czech,
-run `npm run build -- --lang=cs`. Run `npm run build` for English.
-Both commands write to `dist/HLSPlayer.wgt`.
+Each widget includes one language. Standard builds write to `dist/HLSPlayer.wgt`.
+For private builds, set `APP_LANG` in `.env.local`.
 
-For private builds, set `APP_LANG` in `.env.local`. Use `en` for English
-or `cs` for Czech (`cz` also works). A command-line option such as
+| Language | Standard build | Private setting |
+| --- | --- | --- |
+| English (default) | `npm run build` | `APP_LANG=en` |
+| Czech | `npm run build -- --lang=cs` | `APP_LANG=cs` |
+| Slovak | `npm run build -- --lang=sk` | `APP_LANG=sk` |
+
+The code `cz` also works for Czech. A command-line option such as
 `npm run build:local -- --lang=en` overrides that setting for one build.
 Changing the language on the TV requires rebuilding and installing the widget.
 

@@ -98,6 +98,20 @@ test('Czech widget uses Czech controls, playback errors and retry messages', t =
   assert.equal(elements.status.textContent, 'Další pokus za 2 s…');
 });
 
+test('Slovak widget uses Slovak settings, live status and retry messages', t => {
+  const { av, key, elements } = setup(t, true, new Map(), exampleUrl, 'sk');
+  assert.equal(elements.status.textContent, 'Pripájam sa k prenosu…');
+  key(39);
+  assert.match(elements.hint.textContent, /Zadajte adresu/);
+  key(10009);
+  av.ready();
+  av.listener.oncurrentplaytime(1000);
+  assert.match(elements.mode.textContent, /Naživo/);
+  av.listener.onstreamcompleted();
+  assert.match(elements.detail.textContent, /Posledná chyba .*koniec prenosu/);
+  assert.equal(elements.status.textContent, 'Ďalší pokus o 2 s…');
+});
+
 test('failed prepare switches to hls.js once and end of stream retries AVPlay', t => {
   const { av, tick, elements } = setup(t);
   av.fail({ name: 'InvalidAccessError' });

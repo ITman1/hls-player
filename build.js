@@ -23,7 +23,7 @@ function render(name, values) {
 function build(config = {}, brandingDir) {
   const requested = config.APP_LANG?.trim().toLowerCase() || 'en';
   const lang = requested === 'cz' ? 'cs' : requested;
-  if (!['en', 'cs'].includes(lang)) throw new Error('Unsupported language. Use en, cs or cz.');
+  if (!['en', 'cs', 'sk'].includes(lang)) throw new Error('Unsupported language. Use en, cs (or cz) or sk.');
   const messages = require(`./locales/${lang}.json`);
   const streamUrl = config.STREAM_URL || '';
   if (streamUrl) validateUrl(streamUrl);

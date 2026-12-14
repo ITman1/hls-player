@@ -1,0 +1,30 @@
+{
+  "html": {
+    "starting": "Spúšťam prenos…",
+    "keys": "OK obnoviť  ·  ← prepnúť prehrávač  ·  → adresa prenosu  ·  ↑ informácie  ·  Späť ukončiť",
+    "addressLabel": "Adresa prenosu",
+    "save": "Uložiť a prehrať",
+    "reset": "Predvolená adresa",
+    "cancel": "Zrušiť"
+  },
+  "player": {
+    "enterUrl": "Zadajte adresu .m3u8 a na klávesnici vyberte Hotovo.",
+    "actions": "↑ upraviť adresu  ·  ← → vybrať akciu  ·  OK potvrdiť  ·  Späť zrušiť",
+    "resetHint": "Predvolenú adresu potvrďte tlačidlom Uložiť a prehrať.",
+    "invalidUrl": "Zadajte úplnú adresu http:// alebo https:// so súborom .m3u8. Šípkou ↑ ju upravíte.",
+    "saveFailed": "Adresu sa nepodarilo uložiť. Pôvodné nastavenia zostali zachované.",
+    "noUrl": "Stlačte → a zadajte adresu prenosu .m3u8.",
+    "connecting": "Pripájam sa k prenosu…",
+    "live": "Naživo",
+    "unmute": "zapnúť zvuk",
+    "mute": "vypnúť zvuk",
+    "lastError": "Posledná chyba",
+    "unknownError": "neznáma chyba",
+    "retry": "Ďalší pokus o {seconds} s…",
+    "stalled": "prehrávanie sa zastavilo",
+    "startFailed": "prenos sa nespustil",
+    "ended": "koniec prenosu",
+    "noMse": "MSE nie je k dispozícii",
+    "videoError": "chyba videa"
+  }
+}

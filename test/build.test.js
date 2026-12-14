@@ -36,23 +36,24 @@ test('local URL stays in its own package and is treated as data', () => {
 test('each package contains just the selected language and cz maps to cs', () => {
   const en = unzipSync(build());
   const cs = unzipSync(build({ APP_LANG: 'cs' }));
+  const sk = unzipSync(build({ APP_LANG: 'sk' }));
   assert.deepEqual(unzipSync(build({ APP_LANG: 'cz' })), cs);
   assert.match(strFromU8(en['index.html']), /lang="en"[\s\S]*Save and play/);
   assert.match(strFromU8(cs['index.html']), /lang="cs"[\s\S]*Uložit a přehrát/);
+  assert.match(strFromU8(sk['index.html']), /lang="sk"[\s\S]*Uložiť a prehrať/);
   const contents = files => Buffer.concat(Object.values(files)).toString();
-  assert.doesNotMatch(contents(en), /Uložit a přehrát|Připojuji se/);
-  assert.doesNotMatch(contents(cs), /Save and play|Connecting to stream/);
+  assert.doesNotMatch(contents(en), /Uložit a přehrát|Připojuji se|Uložiť a prehrať|Pripájam sa/);
+  assert.doesNotMatch(contents(cs), /Save and play|Connecting to stream|Uložiť a prehrať|Pripájam sa/);
+  assert.doesNotMatch(contents(sk), /Save and play|Connecting to stream|Uložit a přehrát|Připojuji se/);
   assert.throws(() => build({ APP_LANG: 'fr' }), /Unsupported language/);
 });
 
-test('English and Czech provide the same UI strings and retry placeholder', () => {
+test('all translations provide the same UI strings and retry placeholder', () => {
   const en = require('../locales/en.json');
-  const cs = require('../locales/cs.json');
-  for (const group of ['html', 'player']) {
-    assert.deepEqual(Object.keys(cs[group]).sort(), Object.keys(en[group]).sort());
-  }
-  for (const locale of [en, cs]) {
+  for (const name of fs.readdirSync(path.join(__dirname, '../locales'))) {
+    const locale = require('../locales/' + name);
     for (const group of ['html', 'player']) {
+      assert.deepEqual(Object.keys(locale[group]).sort(), Object.keys(en[group]).sort(), name);
       for (const value of Object.values(locale[group])) assert.ok(value.trim());
     }
     assert.match(locale.player.retry, /\{seconds\}/);
