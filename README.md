@@ -55,17 +55,15 @@ Then run
 npm run build:local
 ```
 
-The default output is **`dist/local/HLSPlayer.wgt`**. Keep this file and
+The output is **`dist/local/HLSPlayer.wgt`**. Keep this file and
 `.env.local` private. The widget contains the preset URL in plain text.
 Git ignores both files by default.
 
 - `APP_NAME` sets the TV menu label, page title and loading screen heading.
-  It defaults to **HLS Player**. Changing the label keeps the same installation ID.
+  It defaults to **HLS Player**. Both builds use the same installation ID,
+  so changing the name updates the same app on the TV.
 - A URL saved on the TV takes precedence over `STREAM_URL`. To restore a preset,
   open settings, select the middle button, then confirm with the first button.
-- If you maintain an older installation with custom identifiers, you can preserve
-  `TIZEN_APP_ID`, `WIDGET_ID` and `STORAGE_KEY` in `.env.local`. The part of
-  `TIZEN_APP_ID` after the dot determines the widget filename.
 
 ## Remote control
 

@@ -3,7 +3,7 @@
   'use strict';
 
   var defaultUrl = validUrl(window.defaultStreamUrl) ? window.defaultStreamUrl : '';
-  var storageKey = window.streamStorageKey || 'player.streamUrl';
+  var storageKey = 'player.streamUrl';
   var url = readUrl();
   var settingsOpen = false;
   var address = document.getElementById('address');

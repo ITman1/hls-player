@@ -9,7 +9,6 @@ test('public package has no preset, includes notices and loads settings before p
   const ctx = { window: {} };
   vm.runInNewContext(strFromU8(files['stream.js']), ctx);
   assert.equal(ctx.window.defaultStreamUrl, '');
-  assert.equal(ctx.window.streamStorageKey, '');
   assert.match(strFromU8(files['config.xml']), /<name>HLS Player<\/name>/);
   assert.match(strFromU8(files['index.html']), /<title>HLS Player<\/title>/);
   assert.match(strFromU8(files['index.html']), /src="stream\.js"[\s\S]*src="player\.js"/);
@@ -36,17 +35,9 @@ test('local name is escaped in the TV menu, title and loading screen', () => {
   assert.ok(html.includes(escaped + '</h1>'));
 });
 
-test('an existing installation can retain its own identifiers and saved address key', () => {
-  const files = unzipSync(build({
-    TIZEN_APP_ID: 'camera0001.Camera',
-    WIDGET_ID: 'http://camera.local/Camera',
-    STORAGE_KEY: 'camera.streamUrl'
-  }));
-  const xml = strFromU8(files['config.xml']);
-  assert.ok(xml.includes('id="camera0001.Camera" package="camera0001"'));
-  assert.ok(xml.includes('id="http://camera.local/Camera"'));
-  const ctx = { window: {} };
-  vm.runInNewContext(strFromU8(files['stream.js']), ctx);
-  assert.equal(ctx.window.streamStorageKey, 'camera.streamUrl');
-  assert.throws(() => build({ TIZEN_APP_ID: 'camera0001.../bad' }), /TIZEN_APP_ID/);
+test('changing the display name keeps the same installation ID', () => {
+  const standard = strFromU8(unzipSync(build())['config.xml']);
+  const custom = strFromU8(unzipSync(build({ APP_NAME: 'My Camera' }))['config.xml']);
+  assert.ok(standard.includes('id="hlsplayer1.HLSPlayer" package="hlsplayer1"'));
+  assert.equal(custom, standard.replace('<name>HLS Player</name>', '<name>My Camera</name>'));
 });
