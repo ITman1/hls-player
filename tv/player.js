@@ -2,6 +2,7 @@
 (function () {
   'use strict';
 
+  var text = window.playerText;
   var defaultUrl = validUrl(window.defaultStreamUrl) ? window.defaultStreamUrl : '';
   var storageKey = 'player.streamUrl';
   var url = readUrl();
@@ -62,30 +63,30 @@
   }
 
   address.onfocus = function () {
-    showHint('Zadejte adresu .m3u8 a na klávesnici vyberte Hotovo.');
+    showHint(text.enterUrl);
   };
   address.onblur = function () {
     if (!settingsOpen) return;
-    showHint('↑ upravit adresu   ·   ← → vybrat akci   ·   OK potvrdit   ·   Zpět zrušit');
+    showHint(text.actions);
     save.focus();
   };
   cancel.onclick = closeSettings;
   reset.onclick = function () {
     address.value = defaultUrl;
-    showHint('Původní adresa je připravená. Potvrďte ji tlačítkem Uložit a přehrát.');
+    showHint(text.resetHint);
     save.focus();
   };
   save.onclick = function () {
     var value = address.value.trim();
     if (!validUrl(value)) {
-      showHint('Zadejte úplnou adresu http:// nebo https:// se souborem .m3u8. Šipkou ↑ ji opravíte.', true);
+      showHint(text.invalidUrl, true);
       return;
     }
     try {
       if (value === defaultUrl) localStorage.removeItem(storageKey);
       else localStorage.setItem(storageKey, value);
     } catch (e) {
-      showHint('TV nemohla adresu uložit. Původní nastavení zůstalo zachováno.', true);
+      showHint(text.saveFailed, true);
       return;
     }
     url = value;
@@ -119,7 +120,10 @@
     if (key === 38) address.focus();
     else if (index < 0) save.focus();
     else if (key === 13) active.click();
-    else if (key === 37 || key === 39) buttons[(index + (key === 37 ? 2 : 1)) % 3].focus();
+    else if (key === 37 || key === 39) {
+      var step = key === 37 ? -1 : 1;
+      buttons[(index + step + buttons.length) % buttons.length].focus();
+    }
   }
 
   function display(id, visible) {
@@ -132,8 +136,8 @@
     display('info', !playing || showInfo);
     document.getElementById('status').textContent = message || '';
     document.getElementById('mode').textContent =
-      (useAV ? 'Samsung AVPlay' : 'hls.js') + (playing ? '  ·  Živě' : '') +
-      (useAV ? '' : video.muted ? '  ·  ↓ zapnout zvuk' : '  ·  ↓ vypnout zvuk');
+      (useAV ? 'Samsung AVPlay' : 'hls.js') + (playing ? '  ·  ' + text.live : '') +
+      (useAV ? '' : '  ·  ↓ ' + (video.muted ? text.unmute : text.mute));
     document.getElementById('detail').textContent = lastError;
   }
 
@@ -179,7 +183,7 @@
       display('av', false);
       display('video', false);
       display('info', false);
-      document.getElementById('status').textContent = 'Stiskněte → a zadejte adresu přenosu .m3u8.';
+      document.getElementById('status').textContent = text.noUrl;
       if (!settingsOpen) openSettings();
       return;
     }
@@ -188,20 +192,20 @@
     current = attempt;
     display('av', useAV);
     display('video', !useAV);
-    render('Připojuji se k přenosu…');
+    render(text.connecting);
 
     function fail(reason) {
       if (attempt !== current) return;
-      lastError = 'Poslední chyba (' + (useAV ? 'AVPlay' : 'hls.js') + '): ' +
-        (reason && reason.name || reason || 'neznámá chyba');
+      lastError = text.lastError + ' (' + (useAV ? 'AVPlay' : 'hls.js') + '): ' +
+        (reason && reason.name || reason || text.unknownError);
       stop();
       var delay = [2, 5, 12, 30][Math.min(failures++, 3)];
-      render('Další pokus za ' + delay + ' s…');
+      render(text.retry.replace('{seconds}', delay));
       retryTimer = setTimeout(function () { start(alternative()); }, delay * 1000);
     }
 
     function timeout() {
-      fail(playing ? 'přehrávání se zastavilo' : 'přenos se nespustil');
+      fail(playing ? text.stalled : text.startFailed);
     }
 
     function progress(time) {
@@ -217,7 +221,7 @@
       attempt.timeout = setTimeout(timeout, 25000);
     }
 
-    function ended() { fail('konec přenosu'); }
+    function ended() { fail(text.ended); }
     attempt.timeout = setTimeout(timeout, 30000);
     try {
       if (useAV) {
@@ -233,10 +237,10 @@
           try { av.play(); } catch (e) { fail(e); }
         }, fail);
       } else {
-        if (!window.Hls || !Hls.isSupported()) return fail('MSE není dostupné');
+        if (!window.Hls || !Hls.isSupported()) return fail(text.noMse);
         video.ontimeupdate = function () { progress(video.currentTime); };
         video.onended = ended;
-        video.onerror = function () { fail('video ' + (video.error && video.error.code)); };
+        video.onerror = function () { fail(text.videoError + (video.error ? ' ' + video.error.code : '')); };
         var hls = attempt.hls = new Hls({
           enableWorker: false,
           lowLatencyMode: false,

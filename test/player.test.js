@@ -1,13 +1,14 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
+const { unzipSync, strFromU8 } = require('fflate');
+const { build } = require('../build');
 
-const source = fs.readFileSync(require.resolve('../tv/player.js'), 'utf8');
 const exampleUrl = 'https://example.org/live/index.m3u8';
 
 // Stub Samsung's TV-only APIs and control time without a network connection.
-function setup(t, mse = true, storage = new Map(), defaultStreamUrl = exampleUrl) {
+function setup(t, mse = true, storage = new Map(), defaultStreamUrl = exampleUrl, lang) {
+  const files = unzipSync(build({ STREAM_URL: defaultStreamUrl, APP_LANG: lang }));
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
   const events = {};
   const elements = {};
@@ -47,7 +48,7 @@ function setup(t, mse = true, storage = new Map(), defaultStreamUrl = exampleUrl
   }
   const exit = t.mock.fn();
   const ctx = {
-    document, defaultStreamUrl, webapis: { avplay: av }, Hls, addEventListener: noop,
+    document, webapis: { avplay: av }, Hls, addEventListener: noop,
     tizen: { application: { getCurrentApplication: () => ({ exit }) } },
     localStorage: {
       getItem: key => storage.get(key),
@@ -57,7 +58,8 @@ function setup(t, mse = true, storage = new Map(), defaultStreamUrl = exampleUrl
     setTimeout, clearTimeout, Date, URL
   };
   ctx.window = ctx;
-  vm.runInNewContext(source, ctx);
+  vm.runInNewContext(strFromU8(files['config.js']), ctx);
+  vm.runInNewContext(strFromU8(files['player.js']), ctx);
   return {
     av, elements, exit, storage, loadSource, document,
     tick: ms => t.mock.timers.tick(ms),
@@ -68,6 +70,7 @@ function setup(t, mse = true, storage = new Map(), defaultStreamUrl = exampleUrl
 
 test('AVPlay starts automatically, hides controls and ignores old callbacks on reload', t => {
   const { av, key, elements } = setup(t);
+  assert.equal(elements.status.textContent, 'Connecting to stream…');
   assert.equal(av.open.mock.calls[0].arguments[0], exampleUrl);
   const stale = av.ready;
   key(13);
@@ -79,11 +82,26 @@ test('AVPlay starts automatically, hides controls and ignores old callbacks on r
   assert.equal(elements.info.style.display, 'none');
   key(38);
   assert.equal(elements.info.style.display, 'block');
+  assert.match(elements.mode.textContent, /Live/);
+});
+
+test('Czech widget uses Czech controls, playback errors and retry messages', t => {
+  const { av, key, elements } = setup(t, true, new Map(), exampleUrl, 'cs');
+  assert.equal(elements.status.textContent, 'Připojuji se k přenosu…');
+  key(39);
+  assert.match(elements.hint.textContent, /Hotovo/);
+  key(65376);
+  assert.match(elements.hint.textContent, /potvrdit/);
+  key(10009);
+  av.listener.onstreamcompleted();
+  assert.match(elements.detail.textContent, /Poslední chyba .*konec přenosu/);
+  assert.equal(elements.status.textContent, 'Další pokus za 2 s…');
 });
 
 test('failed prepare switches to hls.js once and end of stream retries AVPlay', t => {
   const { av, tick, elements } = setup(t);
   av.fail({ name: 'InvalidAccessError' });
+  assert.equal(elements.status.textContent, 'Retrying in 2 s…');
   av.listener.onerror('late error');
   tick(2000);
   assert.match(elements.mode.textContent, /hls.js/);
@@ -126,7 +144,12 @@ test('public build asks once for a URL and never tries to play an empty address'
   assert.equal(document.activeElement, elements.address);
   assert.equal(elements.address.value, '');
   assert.equal(elements.reset.style.display, 'none');
+  assert.match(elements.hint.textContent, /Done/);
   key(65376);
+  key(37);
+  assert.equal(document.activeElement, elements.cancel);
+  key(39);
+  assert.equal(document.activeElement, elements.save);
   key(39);
   assert.equal(document.activeElement, elements.cancel);
   key(13);
@@ -212,7 +235,7 @@ test('invalid inputs and failed storage do not restart playback or lose the save
   storage.set = () => { throw Error('quota'); };
   elements.address.value = 'https://example.org/live.m3u8';
   key(13);
-  assert.match(elements.hint.textContent, /nemohla/);
+  assert.match(elements.hint.textContent, /could not save/);
   assert.equal(av.open.mock.callCount(), 1);
   assert.equal(storage.get('player.streamUrl'), otherUrl);
 });

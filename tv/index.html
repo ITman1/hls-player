@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="cs">
+<html lang="{{LANG}}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=1920, initial-scale=1">
@@ -17,7 +17,7 @@
     #info { position: absolute; bottom: 6%; left: 5%; right: 5%; padding: 22px 32px;
             border-radius: 16px; background: rgba(3, 21, 33, .92); }
     #detail { color: #ffce88; font-size: 28px; }
-    #keys { margin-top: 6px; color: #c1d9e3; font-size: 26px; }
+    #keys { margin-top: 6px; color: #c1d9e3; font-size: 26px; white-space: pre-wrap; }
     /* Leave the lower half of the screen free for Samsung's keyboard. */
     #settings { position: absolute; top: 0; left: 0; width: 100%; height: 100%;
                 background: rgba(3, 12, 20, .74); }
@@ -41,28 +41,28 @@
   <div id="loading">
     <div id="center">
       <h1><img src="{{LOGO_FILE}}" alt="{{LOGO_ALT}}">{{CAPTION}}</h1>
-      <div id="status">Spouštím přenos…</div>
+      <div id="status">{{starting}}</div>
     </div>
   </div>
   <div id="info" style="display:none">
     <div id="mode"></div>
     <div id="detail"></div>
-    <div id="keys">OK obnovit &nbsp; · &nbsp; ← přepnout přehrávač &nbsp; · &nbsp; → adresa přenosu &nbsp; · &nbsp; ↑ informace &nbsp; · &nbsp; Zpět ukončit</div>
+    <div id="keys">{{keys}}</div>
   </div>
   <div id="settings" role="dialog" aria-labelledby="title" style="display:none">
     <div id="panel">
-      <label id="title" for="address">Adresa přenosu</label>
+      <label id="title" for="address">{{addressLabel}}</label>
       <input id="address" type="url" placeholder="https://example.org/live/index.m3u8" autocomplete="off" autocapitalize="off"
              spellcheck="false" aria-describedby="hint">
       <div id="hint" role="status"></div>
-      <button id="save">Uložit a přehrát</button>
-      <button id="reset">Původní adresa</button>
-      <button id="cancel">Zrušit</button>
+      <button id="save">{{save}}</button>
+      <button id="reset">{{reset}}</button>
+      <button id="cancel">{{cancel}}</button>
     </div>
   </div>
   <script src="$WEBAPIS/webapis/webapis.js"></script>
   <script src="hls.light.min.js"></script>
-  <script src="stream.js"></script>
+  <script src="config.js"></script>
   <script src="player.js"></script>
 </body>
 </html>

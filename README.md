@@ -6,7 +6,7 @@ Play a live HLS stream full screen on a Samsung Smart TV running Tizen 3.0.
 Enter a playlist URL once and the app opens it automatically on the next launch.
 The TV connects directly to the stream, so you can turn off your computer after installation.
 
-The on-screen controls are in Czech. This guide describes them in English.
+The interface defaults to English. You can select Czech when building the widget.
 
 ## Build and install
 
@@ -23,6 +23,17 @@ It ignores both `.env.local` and `branding.local/`.
 Sign the widget and install it on your TV using a compatible tool such as
 [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung/wiki/FAQ).
 
+### Choose the language
+
+Each widget includes one language. To build the standard widget in Czech,
+run `npm run build -- --lang=cs`. Run `npm run build` for English.
+Both commands write to `dist/HLSPlayer.wgt`.
+
+For private builds, set `APP_LANG` in `.env.local`. Use `en` for English
+or `cs` for Czech (`cz` also works). A command-line option such as
+`npm run build:local -- --lang=en` overrides that setting for one build.
+Changing the language on the TV requires rebuilding and installing the widget.
+
 ## Play a stream
 
 1. Launch **HLS Player**. The address field opens on first use. Press **→** to reopen it later.
@@ -30,7 +41,7 @@ Sign the widget and install it on your TV using a compatible tool such as
    [TV keyboard](https://developer.samsung.com/smarttv/develop/guides/user-interaction/keyboardime.html).
    The path must end in `.m3u8`. Custom ports and query parameters are supported.
    Prefer HTTPS.
-3. Select **Done** on the keyboard, then press **OK** on the first button to save and play.
+3. Select **Done** on the keyboard, then press **OK** on **Save and play**.
    Use **↑** to edit the URL again or **← →** to switch between buttons.
 
 The TV stores the full URL, including any access tokens, in the app's `localStorage`.
@@ -39,12 +50,12 @@ Anyone who opens settings can see it. You can change the URL without reinstallin
 
 ## Customize a private build
 
-To choose a different name for the TV menu or skip typing a URL on the TV,
-copy [`.env.example`](.env.example) to `.env.local` in the project root.
-Both settings are optional.
+To customize the name, language or default URL, copy [`.env.example`](.env.example)
+to `.env.local` in the project root. All settings are optional.
 
 ```dotenv
 APP_NAME="My Camera"
+APP_LANG=en
 STREAM_URL="https://example.org/live/index.m3u8"
 ```
 
@@ -63,7 +74,7 @@ Git ignores both files by default.
   It defaults to **HLS Player**. Both builds use the same installation ID,
   so changing the name updates the same app on the TV.
 - A URL saved on the TV takes precedence over `STREAM_URL`. To restore a preset,
-  open settings, select the middle button, then confirm with the first button.
+  open settings, select **Default URL**, then confirm with **Save and play**.
 
 ### Use your own artwork
 

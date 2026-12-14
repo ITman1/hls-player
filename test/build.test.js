@@ -10,14 +10,15 @@ const { build, buildLocal } = require('../build');
 test('public package has no preset, includes notices and loads settings before playback', () => {
   const files = unzipSync(build());
   const ctx = { window: {} };
-  vm.runInNewContext(strFromU8(files['stream.js']), ctx);
+  vm.runInNewContext(strFromU8(files['config.js']), ctx);
   assert.equal(ctx.window.defaultStreamUrl, '');
+  assert.equal(ctx.window.playerText.live, 'Live');
   for (const name of ['logo.svg', 'icon.png']) {
     assert.ok(fs.readFileSync(path.join(__dirname, '..', 'tv', name)).equals(files[name]));
   }
   assert.match(strFromU8(files['config.xml']), /<name>HLS Player<\/name>/);
   assert.match(strFromU8(files['index.html']), /<title>HLS Player<\/title>/);
-  assert.match(strFromU8(files['index.html']), /src="stream\.js"[\s\S]*src="player\.js"/);
+  assert.match(strFromU8(files['index.html']), /src="config\.js"[\s\S]*src="player\.js"/);
   assert.match(strFromU8(files['LICENSE.txt']), /MIT License/);
   assert.match(strFromU8(files['hls.LICENSE.txt']), /Dailymotion/);
   assert.match(strFromU8(files['Apache-2.0.txt']), /Apache License/);
@@ -27,9 +28,45 @@ test('local URL stays in its own package and is treated as data', () => {
   const url = 'https://example.org/live.m3u8?key=";throw(1);//&p=A%2Fb';
   const files = unzipSync(build({ STREAM_URL: url }));
   const ctx = { window: {} };
-  vm.runInNewContext(strFromU8(files['stream.js']), ctx);
+  vm.runInNewContext(strFromU8(files['config.js']), ctx);
   assert.equal(ctx.window.defaultStreamUrl, url);
   assert.equal(Object.keys(files).some(name => name.startsWith('.env')), false);
+});
+
+test('each package contains just the selected language and cz maps to cs', () => {
+  const en = unzipSync(build());
+  const cs = unzipSync(build({ APP_LANG: 'cs' }));
+  assert.deepEqual(unzipSync(build({ APP_LANG: 'cz' })), cs);
+  assert.match(strFromU8(en['index.html']), /lang="en"[\s\S]*Save and play/);
+  assert.match(strFromU8(cs['index.html']), /lang="cs"[\s\S]*Uložit a přehrát/);
+  const contents = files => Buffer.concat(Object.values(files)).toString();
+  assert.doesNotMatch(contents(en), /Uložit a přehrát|Připojuji se/);
+  assert.doesNotMatch(contents(cs), /Save and play|Connecting to stream/);
+  assert.throws(() => build({ APP_LANG: 'fr' }), /Unsupported language/);
+});
+
+test('English and Czech provide the same UI strings and retry placeholder', () => {
+  const en = require('../locales/en.json');
+  const cs = require('../locales/cs.json');
+  for (const group of ['html', 'player']) {
+    assert.deepEqual(Object.keys(cs[group]).sort(), Object.keys(en[group]).sort());
+  }
+  for (const locale of [en, cs]) {
+    for (const group of ['html', 'player']) {
+      for (const value of Object.values(locale[group])) assert.ok(value.trim());
+    }
+    assert.match(locale.player.retry, /\{seconds\}/);
+  }
+});
+
+test('local language can be set without changing the standard build', t => {
+  const tmp = fs.mkdtempDisposableSync(path.join(os.tmpdir(), 'hls-lang-'));
+  t.after(() => tmp.remove());
+  fs.writeFileSync(path.join(tmp.path, '.env.local'), 'APP_LANG=cs\n');
+  const html = widget => strFromU8(unzipSync(widget)['index.html']);
+  assert.match(html(buildLocal(tmp.path)), /lang="cs"/);
+  assert.match(html(buildLocal(tmp.path, 'en')), /lang="en"/);
+  assert.match(html(build()), /lang="en"/);
 });
 
 test('local name is escaped in the TV menu, title and loading screen', () => {

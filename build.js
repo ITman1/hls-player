@@ -1,6 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { parseEnv } = require('node:util');
+const { parseArgs, parseEnv } = require('node:util');
 const { zipSync } = require('fflate');
 
 function validateUrl(value) {
@@ -11,20 +11,20 @@ function validateUrl(value) {
   }
 }
 
-function render(name, appName, logo) {
+function render(name, values) {
   const template = fs.readFileSync(path.join(__dirname, 'tv', name), 'utf8');
   const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' };
-  const escaped = appName.replace(/[&<>"']/g, ch => entities[ch]);
-  const values = {
-    APP_NAME: escaped,
-    LOGO_FILE: logo || 'logo.svg',
-    LOGO_ALT: logo ? escaped : '',
-    CAPTION: logo ? '' : escaped
-  };
-  return Buffer.from(template.replace(/{{(\w+)}}/g, (_, key) => values[key]));
+  return Buffer.from(template.replace(/{{(\w+)}}/g, (_, key) => {
+    if (typeof values[key] !== 'string') throw new Error(`Missing ${key} in ${name}`);
+    return values[key].replace(/[&<>"']/g, ch => entities[ch]);
+  }));
 }
 
 function build(config = {}, brandingDir) {
+  const requested = config.APP_LANG?.trim().toLowerCase() || 'en';
+  const lang = requested === 'cz' ? 'cs' : requested;
+  if (!['en', 'cs'].includes(lang)) throw new Error('Unsupported language. Use en, cs or cz.');
+  const messages = require(`./locales/${lang}.json`);
   const streamUrl = config.STREAM_URL || '';
   if (streamUrl) validateUrl(streamUrl);
   const appName = config.APP_NAME?.trim() || 'HLS Player';
@@ -34,7 +34,15 @@ function build(config = {}, brandingDir) {
   const [logo] = logos;
   const tv = path.join(__dirname, 'tv');
   const files = {};
-  for (const name of ['config.xml', 'index.html']) files[name] = render(name, appName, logo);
+  files['config.xml'] = render('config.xml', { APP_NAME: appName });
+  files['index.html'] = render('index.html', {
+    ...messages.html,
+    LANG: lang,
+    APP_NAME: appName,
+    LOGO_FILE: logo || 'logo.svg',
+    LOGO_ALT: logo ? appName : '',
+    CAPTION: logo ? '' : appName
+  });
   for (const name of ['player.js', 'Apache-2.0.txt']) {
     files[name] = fs.readFileSync(path.join(tv, name));
   }
@@ -42,22 +50,28 @@ function build(config = {}, brandingDir) {
     files[name] = fs.readFileSync(path.join(hasAsset(name) ? brandingDir : tv, name));
   }
   files['LICENSE.txt'] = fs.readFileSync(path.join(__dirname, 'LICENSE'));
-  files['stream.js'] = Buffer.from('window.defaultStreamUrl = ' + JSON.stringify(streamUrl) + ';\n');
+  files['config.js'] = Buffer.from(
+    'window.defaultStreamUrl = ' + JSON.stringify(streamUrl) + ';\n' +
+    'window.playerText = ' + JSON.stringify(messages.player) + ';\n'
+  );
   const hls = path.dirname(require.resolve('hls.js'));
   files['hls.light.min.js'] = fs.readFileSync(path.join(hls, 'hls.light.min.js'));
   files['hls.LICENSE.txt'] = fs.readFileSync(path.join(hls, '..', 'LICENSE'));
   return zipSync(files);
 }
 
-function buildLocal(root = __dirname) {
+function buildLocal(root = __dirname, lang) {
   const env = path.join(root, '.env.local');
   const config = fs.existsSync(env) ? parseEnv(fs.readFileSync(env, 'utf8')) : {};
+  if (lang !== undefined) config.APP_LANG = lang;
   return build(config, path.join(root, 'branding.local'));
 }
 
 if (require.main === module) {
-  const local = process.argv.includes('--local');
-  const widget = local ? buildLocal() : build();
+  const { values: { local, lang } } = parseArgs({
+    options: { local: { type: 'boolean' }, lang: { type: 'string' } }
+  });
+  const widget = local ? buildLocal(__dirname, lang) : build({ APP_LANG: lang });
   const output = path.join(__dirname, 'dist', local ? 'local' : '', 'HLSPlayer.wgt');
   fs.mkdirSync(path.dirname(output), { recursive: true });
   fs.writeFileSync(output, widget);

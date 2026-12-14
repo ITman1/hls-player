@@ -1,0 +1,30 @@
+{
+  "html": {
+    "starting": "Starting stream…",
+    "keys": "OK Reload  ·  ← Switch player  ·  → Stream URL  ·  ↑ Info  ·  Back Exit",
+    "addressLabel": "Stream URL",
+    "save": "Save and play",
+    "reset": "Default URL",
+    "cancel": "Cancel"
+  },
+  "player": {
+    "enterUrl": "Enter the .m3u8 URL and select Done on the keyboard.",
+    "actions": "↑ Edit URL  ·  ← → Choose action  ·  OK Confirm  ·  Back Cancel",
+    "resetHint": "Select Save and play to use the default URL.",
+    "invalidUrl": "Enter a full HTTP or HTTPS URL ending in .m3u8. Press ↑ to edit.",
+    "saveFailed": "The TV could not save the URL. Your previous settings are unchanged.",
+    "noUrl": "Press → to enter a .m3u8 stream URL.",
+    "connecting": "Connecting to stream…",
+    "live": "Live",
+    "unmute": "Unmute",
+    "mute": "Mute",
+    "lastError": "Last error",
+    "unknownError": "unknown error",
+    "retry": "Retrying in {seconds} s…",
+    "stalled": "playback stalled",
+    "startFailed": "stream failed to start",
+    "ended": "stream ended",
+    "noMse": "MSE is unavailable",
+    "videoError": "video error"
+  }
+}
